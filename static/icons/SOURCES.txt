@@ -1,0 +1,28 @@
+TikTok web sidebar icons
+========================
+Source:   https://www.tiktok.com/foryou (desktop web app, collapsed sidebar)
+Captured: 2026-12-05, from the live page DOM (inline <svg> elements), CSS classes removed.
+Purpose:  Non-commercial research prototype ("Fighting the Feed" user study).
+Owner:    TikTok Inc. / ByteDance. Not redistributed; acknowledged here.
+
+Files are byte-identical to the page's SVGs, except:
+- logo.svg: third path's fill was var(--tux-v2-color-ui-text-1) (a TikTok CSS
+  variable that doesn't exist outside tiktok.com); changed to currentColor.
+
+All icons except logo.svg use fill="currentColor" and width/height="1em",
+so set their size with CSS font-size (or width/height) and colour with CSS color.
+
+Sidebar measurements on the live page (dark mode)
+-------------------------------------------------
+Sidebar width (collapsed):  72px
+Background:                 #000000
+Right border:               1px solid rgba(255,255,255,0.12)
+Icon colour:                #F6F6F6  (rgb 246,246,246)
+Active item (For You):      #FF3B5C  (rgb 255,59,92)
+Search icon:                rgba(255,255,255,0.6)
+Font:                       TikTokFont (use TikTok Sans from Google Fonts)
+
+Order and rendered size, top to bottom:
+  logo 26x28, search 19, for-you 32, explore 32, following 24, friends 32,
+  short-dramas 24, live 32, messages 32, activity 32, upload 24,
+  [profile avatar: an image, not captured], more 19

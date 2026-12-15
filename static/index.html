@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/common.css?v=5">
+  <link rel="stylesheet" href="/css/feed.css?v=2">
+</head>
+<body>
+  <!-- Sidebar: only Messages and the wellbeing button work -->
+  <nav class="sidebar" aria-label="Main">
+    <a class="logo" href="#" title="TikTok" data-dead><img src="/static/icons/logo.svg" width="26" height="28" alt=""></a>
+    <div class="search" title="Search"><span class="icon i-search" style="--s:19px"></span></div>
+    <div class="nav">
+      <a href="#" class="active" title="For You" data-dead><span class="icon i-for-you"></span></a>
+      <a href="#" title="Explore" data-dead><span class="icon i-explore"></span></a>
+      <a href="#" title="Following" data-dead><span class="icon i-following" style="--s:24px"></span></a>
+      <a href="#" title="Friends" data-dead><span class="icon i-friends"></span></a>
+      <a href="#" title="Short dramas" data-dead><span class="icon i-short-dramas" style="--s:24px"></span></a>
+      <a href="#" title="LIVE" data-dead><span class="icon i-live"></span></a>
+      <a href="#" id="openInbox" title="Messages"><span class="icon i-messages"></span></a>
+      <a href="#" title="Activity" data-dead><span class="icon i-activity"></span></a>
+      <a href="#" title="Upload" data-dead><span class="icon i-upload" style="--s:24px"></span></a>
+      <a href="#" title="Profile" data-dead><span class="avatar"></span></a>
+    </div>
+    <div class="spacer"></div>
+    <div class="nav">
+      <button type="button" class="fr-btn" id="frictionButton" title="Wellbeing settings"
+              aria-expanded="false" aria-controls="frictionPanel">
+        <span class="icon i-settings" style="--s:26px"></span>
+      </button>
+      <a href="#" title="More" data-dead><span class="icon i-more" style="--s:19px"></span></a>
+    </div>
+  </nav>
+ 
+  <!-- The feed: app.js adds one .video-slot per video -->
+  <main id="videoContainer"></main>
+    
+  <aside class="actions" aria-hidden="true">
+    <div class="author"><div class="avatar"></div><div class="plus">+</div></div>
+    <div class="action">
+      <div class="bubble"><span class="icon i-like" style="--s:24px"></span></div>
+      <span>Like</span>
+    </div>
+    <div class="action">
+      <div class="bubble"><span class="icon i-comment" style="--s:24px"></span></div>
+      <span>Comments</span>
+    </div>
+    <div class="action">
+      <div class="bubble"><span class="icon i-favorite" style="--s:24px"></span></div>
+      <span>Favorites</span>
+    </div>
+    <div class="action">
+      <div class="bubble"><span class="icon i-share" style="--s:24px"></span></div>
+      <span>Share</span>
+    </div>
+  </aside>
+
+  <!-- One-time step: answer TikTok's cookie banner inside the player -->
+  <div id="cookieStep" role="dialog" aria-label="Cookie question" hidden>
+    <p><strong>One quick step.</strong> TikTok may ask about cookies inside the video.
+       Please choose an option there, then press Continue.</p>
+    <button type="button" id="cookieStepDone">Continue</button>
+  </div>
+ 
+  <!-- Start screen: the click also lets videos play with sound -->
+  <div id="startScreen">
+    <button id="recommendButton" type="button">Press to start</button>
+  </div>
+
+
+  <!-- Break screen -->
+  <div id="timeoutOverlay" hidden>
+    <div class="to-message">You've watched <span class="to-limit">10</span> videos.</div>
+    <div class="to-count">Come back in 00:00</div>
+    <button type="button" id="timeoutContinue" disabled>Continue scrolling</button>
+  </div>
+
+  <script src="/js/session.js?v=3"></script>
+  <script src="/js/wellbeing.js?v=5"></script>
+  <script src="/js/app.js?v=20"></script>
+</body>
+</html>
+ 

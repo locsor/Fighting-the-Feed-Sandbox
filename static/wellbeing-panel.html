@@ -1,0 +1,18 @@
+<!-- The wellbeing popup's contents. js/wellbeing.js puts this into the page. -->
+<h2>Wellbeing settings</h2>
+<label class="fr-row"><input type="checkbox" data-k="blockAutoplay"> Block autoplay</label>
+<div class="fr-row">
+  <label><input type="checkbox" data-k="timeout"> Take a break</label>
+  <div class="fr-slider">
+    <span>After</span>
+    <input type="range" min="1" max="50" step="1" data-k="timeoutAfter" aria-label="Videos before a break">
+    <output data-for="timeoutAfter"></output>
+    <span>videos</span>
+  </div>
+  <div class="fr-slider">
+    <span>For</span>
+    <input type="range" min="10" max="300" step="10" data-k="timeoutSecs" aria-label="Break length">
+    <output data-for="timeoutSecs" data-format="time"></output>
+  </div>
+</div>
+<label class="fr-row"><input type="checkbox" data-k="inboxStart"> Start on inbox</label>

@@ -1,0 +1,23 @@
+TikTok web action-column icons
+==============================
+Source:   https://www.tiktok.com/foryou (desktop web app, dark mode), buttons
+          data-e2e="like-icon", "comment-icon", "favorite-icon", "share-icon",
+          and the follow "+" under the author avatar.
+Captured: 2026-12-08, from the live page DOM (inline <svg> elements).
+Purpose:  Non-commercial research prototype ("Fighting the Feed" user study).
+Owner:    TikTok Inc. / ByteDance. Not redistributed; acknowledged here.
+
+Shapes are identical to the page's SVGs (checked by checksum). Removed only the
+fixed colour/size attributes (color=..., style="color...; width: 24px; height: 24px",
+width="24" height="24" -> 1em) so CSS decides colour and size.
+
+Measurements on the live page
+-----------------------------
+Author avatar:   48px circle; 20px gap down to the Like button
+Follow "+":      24px circle, #FE2C55 (rgb 254,44,85), white plus 14px,
+                 overlapping the bottom of the avatar
+Each action:     78px tall in total (48px circle + count underneath)
+Circle:          48px, background rgba(255,255,255,0.13)
+Icon:            colour rgba(255,255,255,0.9); like + favorite 21px,
+                 comment + share 24px
+Count text:      12px, weight 700, line-height 16px, rgba(255,255,255,0.75)

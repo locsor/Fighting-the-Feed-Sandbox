@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><style>
+body{margin:0;background:#000;font-family:sans-serif}
+.side{width:72px;height:620px;border-right:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:20px;color:#F6F6F6}
+.side img{display:block}
+</style></head><body><div class="side" id="s"></div><script>
+const order=[['logo',28],['search',19],['for-you',32],['explore',32],['following',24],['friends',32],['short-dramas',24],['live',32],['messages',32],['activity',32],['upload',24],['more',19]];
+Promise.all(order.map(([n])=>fetch(n+'.svg').then(r=>r.text()))).then(svgs=>{
+ const s=document.getElementById('s');
+ svgs.forEach((t,i)=>{const d=document.createElement('div');d.innerHTML=t;const svg=d.firstChild;
+  if(order[i][0]!=='logo'){svg.style.fontSize=order[i][1]+'px';}
+  if(order[i][0]==='for-you')svg.style.color='#FF3B5C';
+  if(order[i][0]==='search')svg.style.color='rgba(255,255,255,.6)';
+  s.appendChild(svg);});});
+</script></body></html>

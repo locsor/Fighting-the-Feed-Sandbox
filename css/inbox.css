@@ -1,0 +1,53 @@
+/* Inbox page (inbox.html). Load after common.css. Sizes measured on tiktok.com/messages. */
+
+:root {
+  --row-selected: rgba(255, 255, 255, 0.13);
+  --list-w: 320px;
+}
+html, body { height: 100%; }
+body {
+  display: flex;      /* sidebar | conversation list | chat area */
+  overflow: hidden;
+}
+.sidebar { flex: none; }
+
+/* ---- Conversation list ---- */
+.list {
+  flex: none;
+  width: var(--list-w);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.list h2 {
+  margin: 20px 0 20px 17px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-90);
+  line-height: 28px;
+}
+.row {
+  height: 64px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: default;
+}
+.row.selected { background: var(--row-selected); }
+.row .av {
+  flex: none;
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid var(--faint);
+  display: grid; place-items: center;
+  color: var(--faint);
+}
+.row .name { font-size: 14px; font-weight: 500; color: var(--text-90); }
+
+/* ---- Chat area (empty) ---- */
+.chat {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}

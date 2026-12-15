@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/common.css?v=5">
+  <link rel="stylesheet" href="/css/inbox.css?v=1">
+</head>
+<body>
+  <!-- Sidebar: only For You and the wellbeing button work -->
+  <nav class="sidebar" aria-label="Main">
+    <a class="logo" href="#" title="TikTok" data-dead><img src="/static/icons/logo.svg" width="26" height="28" alt=""></a>
+    <div class="search" title="Search" data-dead><span class="icon i-search" style="--s:19px"></span></div>
+    <div class="nav">
+      <a href="/feed" id="backToFeed" title="For You"><span class="icon i-for-you-outline"></span></a>
+      <a href="#" title="Explore" data-dead><span class="icon i-explore"></span></a>
+      <a href="#" title="Following" data-dead><span class="icon i-following" style="--s:24px"></span></a>
+      <a href="#" title="Friends" data-dead><span class="icon i-friends"></span></a>
+      <a href="#" title="Short dramas" data-dead><span class="icon i-short-dramas" style="--s:24px"></span></a>
+      <a href="#" title="LIVE" data-dead><span class="icon i-live"></span></a>
+      <a href="#" class="active" title="Messages" data-dead><span class="icon i-messages-filled"></span></a>
+      <a href="#" title="Activity" data-dead><span class="icon i-activity"></span></a>
+      <a href="#" title="Upload" data-dead><span class="icon i-upload" style="--s:24px"></span></a>
+      <a href="#" title="Profile" data-dead><span class="avatar"></span></a>
+    </div>
+    <div class="spacer"></div>
+    <div class="nav">
+      <button type="button" class="fr-btn" id="frictionButton" title="Wellbeing settings"
+              aria-expanded="false" aria-controls="frictionPanel">
+        <span class="icon i-settings" style="--s:26px"></span>
+      </button>
+      <a href="#" title="More" data-dead><span class="icon i-more" style="--s:19px"></span></a>
+    </div>
+  </nav>
+
+  <!-- Conversation list -->
+  <section class="list" aria-label="Messages">
+    <h2>Messages</h2>
+    <div class="row selected" data-dead>
+      <div class="av"><span class="icon i-avatar" style="--s:24px"></span></div>
+      <span class="name">No messages yet</span>
+    </div>
+  </section>
+
+  <!-- Empty chat area -->
+  <main class="chat" data-dead>
+    <span class="icon i-chat-empty" style="--s:92px"></span>
+  </main>
+
+
+  <script src="/js/session.js?v=3"></script>
+  <script src="/js/wellbeing.js?v=5"></script>
+  <script src="/js/inbox.js?v=2"></script>
+</body>
+</html>

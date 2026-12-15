@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fighting the Feed</title>
+  <link rel="stylesheet" href="/css/landing.css?v=2">
+</head>
+<body>
+  <header>
+    <img class="logo" src="/static/icons/convocation.png" alt="Logo">
+    <nav class="text-btn">
+      <button type="button" class="text-btn-privacy">Data privacy</button>
+      <button type="button" class="text-btn-about">About</button>
+    </nav>
+  </header>
+ 
+  <main>
+    <h1 class="title">Fighting the Feed:</h1>
+    <p class="subtitle">User Study on TikTok Usage</p>
+    <p class="instructions">To start this study the facilitator will hand you a password.</p>
+ 
+    <form id="start">
+      <label for="pid">Participant number</label>
+      <input type="text" id="pid" name="pid" inputmode="numeric" pattern="[0-9]*"
+             maxlength="6" autocomplete="off" required placeholder="e.g. 7">
+      <button type="submit" class="choice" id="access" disabled>Access</button>
+      <p class="error" id="startError" hidden>Something went wrong. Please tell the facilitator.</p>
+    </form>
+  </main>
+
+  <script src="/js/session.js?v=3"></script>
+  <script src="/js/wellbeing.js?v=5"></script>
+  <script src="/js/landing.js?v=2"></script>
+</body>
+</html>
+ 

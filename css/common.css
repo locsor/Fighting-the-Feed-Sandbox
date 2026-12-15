@@ -1,0 +1,117 @@
+/* Shared by the feed and the inbox: colours, icons, sidebar, wellbeing popup,
+   end screen. Sizes measured on tiktok.com. */
+
+:root {
+  --bg: #000;
+  --text: #F6F6F6;
+  --text-90: rgba(255, 255, 255, 0.9);
+  --muted: rgba(255, 255, 255, 0.6);
+  --line: rgba(255, 255, 255, 0.12);
+  --faint: rgba(255, 255, 255, 0.19);   /* TikTok's --ui-shape-neutral-3 */
+  --accent: #FF3B5C;
+  --sidebar-w: 72px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "TikTok Sans", Arial, Tahoma, sans-serif;
+}
+
+/* ---- Icons: each SVG is a mask, so `color` paints it; --s sets the size ---- */
+.icon {
+  display: block;
+  width: var(--s, 32px);
+  height: var(--s, 32px);
+  background-color: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat;
+          mask: var(--src) center / contain no-repeat;
+}
+/* sidebar */
+.i-search           { --src: url(/static/icons/search.svg); }
+.i-for-you          { --src: url(/static/icons/for-you.svg); }          /* filled: current page */
+.i-for-you-outline  { --src: url(/static/icons/for-you-outline.svg); }  /* outline: other pages */
+.i-explore          { --src: url(/static/icons/explore.svg); }
+.i-following        { --src: url(/static/icons/following.svg); }
+.i-friends          { --src: url(/static/icons/friends.svg); }
+.i-short-dramas     { --src: url(/static/icons/short-dramas.svg); }
+.i-live             { --src: url(/static/icons/live.svg); }
+.i-messages         { --src: url(/static/icons/messages.svg); }         /* outline: other pages */
+.i-messages-filled  { --src: url(/static/icons/messages-filled.svg); }  /* filled: current page */
+.i-activity         { --src: url(/static/icons/activity.svg); }
+.i-upload           { --src: url(/static/icons/upload.svg); }
+.i-more             { --src: url(/static/icons/more.svg); }
+.i-settings         { --src: url(/static/icons/settings.svg); }
+/* feed action column */
+.i-like             { --src: url(/static/icons/like.svg); }
+.i-comment          { --src: url(/static/icons/comment.svg); }
+.i-favorite         { --src: url(/static/icons/favorite.svg); }
+.i-share            { --src: url(/static/icons/share.svg); }
+/* inbox */
+.i-avatar           { --src: url(/static/icons/avatar-placeholder.svg); }
+.i-chat-empty       { --src: url(/static/icons/chat-empty.svg); }
+
+/* ---- Sidebar (each page positions it) ---- */
+.sidebar {
+  width: var(--sidebar-w);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0 16px;
+}
+.sidebar .logo { color: rgba(255, 255, 255, 0.9); margin-bottom: 18px; display: block; }
+.sidebar .logo img { display: block; }
+.sidebar .search {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12); color: var(--muted);
+  display: grid; place-items: center; margin-bottom: 14px;
+}
+.nav { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nav a {
+  width: 48px; height: 40px; border-radius: 8px;
+  display: grid; place-items: center;
+  color: var(--text); text-decoration: none;
+}
+.nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.nav a.active { color: var(--accent); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff3b5c, #8a2be2);
+  margin-top: 4px;
+}
+.sidebar .spacer { flex: 1; }
+/* Short windows: scroll the sidebar rather than squash the icons */
+.sidebar > * { flex-shrink: 0; }
+.sidebar { overflow-y: auto; scrollbar-width: none; }
+.sidebar::-webkit-scrollbar { display: none; }
+
+/* ---- Wellbeing button and popup (js/wellbeing.js) ---- */
+.fr-btn { width: 48px; height: 40px; border-radius: 8px; border: 0; background: none;
+          color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.fr-btn:hover, .fr-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.08); }
+.fr-panel { position: fixed; z-index: 30; width: 300px; padding: 16px;
+            background: #1f1f1f; color: var(--text); border: 1px solid var(--line);
+            border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            font-size: 14px; line-height: 1.4; }
+.fr-panel[hidden] { display: none; }
+.fr-panel h2 { margin: 0 0 12px; font-size: 16px; }
+.fr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0;
+          border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.fr-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
+.fr-slider { width: 100%; display: flex; align-items: center; gap: 8px; }
+.fr-slider input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+.fr-slider output { min-width: 52px; text-align: right; font-weight: 600;
+                    font-variant-numeric: tabular-nums; }
+
+/* ---- End screen (js/session.js), above everything ---- */
+#studyEnd {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.92); color: #fff; text-align: center;
+}
+#studyEnd h1 { margin: 0 0 12px; font-size: 40px; }
+#studyEnd p { margin: 0; font-size: 18px; line-height: 1.5; color: rgba(255, 255, 255, 0.8); }
