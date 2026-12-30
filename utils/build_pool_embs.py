@@ -37,8 +37,8 @@ POOL_FILE = Path("pool/videos.csv")
 OUT_VECTORS = Path("pool/embeddings.npz")
 OUT_TAGS = Path("pool/hashtags.json")
 
-DIMENSIONS = 128
-MAX_SHARE = 0.05            # a tag on more than 5% of videos is too common to mean much
+DIMENSIONS = 256
+MAX_SHARE = 0.1            # a tag on more than 5% of videos is too common to mean much
 GENERIC_STARTS = ("fyp", "foryou", "foru", "viral", "trend", "parati", "xyz", "tiktok", "capcut", "explore")
 
 
