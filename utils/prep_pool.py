@@ -37,6 +37,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -101,6 +102,16 @@ def check(url: str) -> int | None:
     return None
 
 
+def check_many(vids, url_of, workers, delay):
+  """Check several videos at once; gives back (video, result) pairs in order."""
+  def one(vid):
+    res = check(url_of(vid))
+    time.sleep(delay)
+    return vid, res
+  with ThreadPoolExecutor(workers) as pool:
+    yield from pool.map(one, vids)
+
+
 class Cache:
   def __init__(self, path: str):
     self.con = sqlite3.connect(path)
@@ -121,6 +132,7 @@ def main():
   ap.add_argument("--metadata", default="metadata.pkl")
   ap.add_argument("--cache", default="sql/video_liveness.sqlite")
   ap.add_argument("--delay", type=float, default=0.5, help="seconds between oEmbed checks")
+  ap.add_argument("--workers", type=int, default=8, help="checks running at the same time")
   ap.add_argument("--pick-seed", type=int, default=0, help="which sample, when more are alive than --n")
   ap.add_argument("--recheck", action="store_true", help="check every video in the current pool again")
   ap.add_argument("--drop", help="CSV with a video_id column (e.g. data/dead_videos.csv) to mark dead")
@@ -149,14 +161,12 @@ def main():
 
   if a.recheck and old_ids:
     current = [row_of[t] for t in old_ids if t in row_of]
-    print(f"re-checking {len(current)} pool videos (~{len(current) * a.delay / 60:.0f} min)")
-    for i, vid in enumerate(current, 1):
-      res = check(url_of(vid))
+    print(f"re-checking {len(current)} pool videos, {a.workers} at a time")
+    for i, (vid, res) in enumerate(check_many(current, url_of, a.workers, a.delay), 1):
       if res is not None:
         cache.mark(vid, res)
-      if i % 100 == 0:
+      if i % 500 == 0:
         print(f"  {i}/{len(current)}")
-      time.sleep(a.delay)
 
   known = cache.known()
   alive = sorted(v for v, ok in known.items() if ok == 1 and 0 <= v < total)
@@ -165,19 +175,21 @@ def main():
   rng = random.Random(12345)
   checked = 0
   while len(alive) < a.n:
-    vid = int(ids[rng.randrange(total)])
-    if vid in known:
-      continue
-    res = check(url_of(vid))
-    checked += 1
-    if res is not None:
-      cache.mark(vid, res)
-      known[vid] = res
-      if res == 1:
-        alive.append(vid)
-    if checked % 50 == 0:
-      print(f"  checked {checked} new, {len(alive)}/{a.n} alive")
-    time.sleep(a.delay)
+    # a round of unchecked random videos, checked several at a time
+    batch = set()
+    while len(batch) < a.workers * 25:
+      vid = int(ids[rng.randrange(total)])
+      if vid not in known:
+        batch.add(vid)
+    for vid, res in check_many(sorted(batch), url_of, a.workers, a.delay):
+      checked += 1
+      if res is not None:
+        cache.mark(vid, res)
+        known[vid] = res
+        if res == 1:
+          alive.append(vid)
+      if checked % 500 == 0:
+        print(f"  checked {checked} new, {len(alive)}/{a.n} alive")
 
   # Keep the pool as stable as possible: current pool videos that are still
   # alive stay in, the sample only fills the gaps.

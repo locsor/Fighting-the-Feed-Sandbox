@@ -32,13 +32,15 @@ const StudySession = (() => {
   }
 
   // Ask the server for a new experiment (seed + data folder).
-  async function start(pid) {
-    const q = new URLSearchParams({ pid, tz_offset_min: new Date().getTimezoneOffset() });
+  // feedMode: 'random' or 'personal' (chosen on the landing page).
+  async function start(pid, feedMode = 'random') {
+    const q = new URLSearchParams({ pid, feed_mode: feedMode,
+                                    tz_offset_min: new Date().getTimezoneOffset() });
     try { q.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (_e) {}
     const res = await fetch('/start?' + q, { method: 'POST' });
     if (!res.ok) throw new Error('could not start the session (' + res.status + ')');
     const info = await res.json();
-    const s = { id: info.folder, seed: info.seed,
+    const s = { id: info.folder, seed: info.seed, feedMode: info.feed_mode,
                 startedMs: info.started_ms, minutes: info.session_minutes };
 
     // Forget anything left in this tab by a previous experiment.

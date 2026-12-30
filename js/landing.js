@@ -22,7 +22,7 @@ document.getElementById('start').addEventListener('submit', async (e) => {
   const pid = String(Number(pidInput.value));   // "007" -> "7"
   access.disabled = true;
   try {
-    const session = await StudySession.start(pid);
+    const session = await StudySession.start(pid, document.getElementById('feedMode').value);
     const settings = Wellbeing.load(pid);
     const next = settings.inboxStart ? 'inbox' : 'feed';
     const seconds = Math.round((Date.now() - openedAt) / 100) / 10;

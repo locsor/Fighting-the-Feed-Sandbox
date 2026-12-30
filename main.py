@@ -3,8 +3,13 @@ Server for the "Fighting the Feed" study sandbox.
 
   uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
 
-The feed is a fixed list of TikTok videos (pool/videos.csv) shuffled with one
-seed per experiment, so any session's feed can be rebuilt from its seed.
+The feed comes from a fixed list of TikTok videos (pool/videos.csv), in one of
+two modes, chosen on the landing page for each experiment:
+  random    the list shuffled with the experiment's seed
+  personal  recommender.py: learns from what the participant watches this session
+            (needs pool/embeddings.npz from utils/build_pool_embeddings.py)
+Either way, a session's feed can be rebuilt from its seed (and, for personal,
+its logged watch times).
 Each experiment gets a data folder, data/P<participant>_seed<seed>/:
   session.json     facts about the session (start, end, browser, settings)
   views.csv        one row each time a video was on screen
@@ -12,9 +17,12 @@ Each experiment gets a data folder, data/P<participant>_seed<seed>/:
   events.csv       everything else that happened, in time order
   mouse.csv        mouse moves and clicks
   diagnostics.csv  player errors
+  recommendations.csv, tastes.csv   personal mode: what was picked and why
 
-Optional settings: FIRST_SEED (seed for an empty data/ folder, default 1)
-and SESSION_MINUTES (default 30).
+Each experiment's seed is its participant number, so participant 7 always gets
+seed 7. A second experiment with the same participant goes in P7_seed7_2.
+
+Optional setting: SESSION_MINUTES (default 30).
 """
 
 import csv
@@ -32,8 +40,8 @@ from fastapi.staticfiles import StaticFiles
 
 POOL_FILE = Path("pool/videos.csv")
 DATA_DIR = Path("data")
-FIRST_SEED = int(os.environ.get("FIRST_SEED", "1"))
 SESSION_MINUTES = float(os.environ.get("SESSION_MINUTES", "30"))
+FEED_MODES = ("random", "personal")
 
 EVENT_FIELDS = ["t_s", "time", "page", "event", "tiktok_id", "detail"]
 VIEW_FIELDS = ["tiktok_id", "feed_order", "visit", "shown_s", "left_s", "shown_time",
@@ -41,6 +49,9 @@ VIEW_FIELDS = ["tiktok_id", "feed_order", "visit", "shown_s", "left_s", "shown_t
 VIDEO_FIELDS = ["tiktok_id", "feed_order", "first_shown_s", "visits", "watch_s",
                 "duration_s", "watch_ratio", "loops"]
 MOUSE_FIELDS = ["t_s", "time", "page", "kind", "x", "y", "vw", "vh", "tiktok_id"]
+PICK_FIELDS = ["t_s", "time", "batch", "feed_order", "tiktok_id", "source", "taste",
+               "similarity", "relevance"]
+TASTE_FIELDS = ["batch", "taste", "videos", "strength", "top_hashtags"]
 
 _lock = threading.Lock()   # one request at a time touches the data files
 
@@ -102,17 +113,80 @@ def feed_slice(seed: int, offset: int, count: int) -> list[str]:
   return [shuffled_pool(seed, i // n)[i % n] for i in range(offset, offset + count)]
 
 
+# ---- The personal feed --------------------------------------------------------------
+# One SessionRecommender per experiment, kept in memory. After a server
+# restart it is rebuilt from the session's own files: recommendations.csv (what
+# was shown) and views.csv (how much was watched).
+
+VIDEO_POOL = None   # the pool's hashtag vectors; None = personal feed not available
+if Path("pool/embeddings.npz").exists():
+  from recommender import SessionRecommender, VideoPool
+  VIDEO_POOL = VideoPool()
+  if set(VIDEO_POOL.ids) != set(POOL):
+    raise SystemExit("pool/embeddings.npz doesn't match pool/videos.csv: "
+                     "run python utils/build_pool_embeddings.py")
+  print("personal feed: available")
+else:
+  print("personal feed: not available (run python utils/build_pool_embeddings.py)")
+
+recommenders: dict[str, "SessionRecommender"] = {}
+
+
+def read_rows(path: Path) -> list[dict]:
+  if not path.exists():
+    return []
+  with path.open(newline="", encoding="utf-8") as f:
+    return list(csv.DictReader(f))
+
+
+def watch_ratio(view: dict) -> float:
+  watch, duration = number(view.get("watch_s")), number(view.get("duration_s"))
+  return watch / duration if watch != "" and duration else 0.0
+
+
+def recommender_for(folder: str, seed: int) -> "SessionRecommender":
+  if folder not in recommenders:
+    rec = SessionRecommender(VIDEO_POOL, seed)
+    d = DATA_DIR / folder
+    picks = read_rows(d / "recommendations.csv")
+    for p in picks:
+      rec.record_shown(p["tiktok_id"])
+    for v in read_rows(d / "views.csv"):
+      rec.record_watch(v["tiktok_id"], watch_ratio(v))
+    rec.batches = len({p["batch"] for p in picks})
+    recommenders[folder] = rec
+  return recommenders[folder]
+
+
+def personal_batch(folder: str, seed: int, offset: int, count: int) -> list[str]:
+  """The next videos for this participant; logs each pick and the tastes behind it."""
+  d = session_dir(folder)
+  rec = recommender_for(folder, seed)
+  picks = rec.next_batch(count)
+  batch = rec.batches
+  for p in picks:
+    rec.record_shown(p.tiktok_id)
+
+  clock = Clock(read_json(d / "session.json"))
+  now = round(datetime.now(timezone.utc).timestamp() * 1000)
+  append_rows(d / "recommendations.csv", PICK_FIELDS, [
+      {"t_s": clock.t_s(now), "time": clock.time(now), "batch": batch,
+       "feed_order": offset + i, "tiktok_id": p.tiktok_id, "source": p.source,
+       "taste": p.taste if p.taste >= 0 else "", "similarity": p.similarity,
+       "relevance": p.relevance}
+      for i, p in enumerate(picks)])
+  append_rows(d / "tastes.csv", TASTE_FIELDS, [
+      {"batch": batch, **t, "top_hashtags": " ".join(t["top_hashtags"])}
+      for t in rec.describe_tastes()])
+  return [p.tiktok_id for p in picks]
+
+
 # ---- Files and times ------------------------------------------------------------
 
 def session_dir(folder: str) -> Path:
   if parse_folder(folder or "") is None or not (DATA_DIR / folder).is_dir():
     raise HTTPException(status_code=400, detail="unknown session folder")
   return DATA_DIR / folder
-
-
-def next_seed() -> int:
-  seeds = [parsed[1] for f in DATA_DIR.glob("P*") if (parsed := parse_folder(f.name))]
-  return max(seeds) + 1 if seeds else FIRST_SEED
 
 
 def read_json(path: Path) -> dict:
@@ -225,13 +299,21 @@ async def inbox():
 # ---- API -------------------------------------------------------------------------
 
 @app.post("/start")
-def start(pid: str, tz_offset_min: int = 0, tz: str = ""):
+def start(pid: str, tz_offset_min: int = 0, tz: str = "", feed_mode: str = "random"):
   """Start an experiment: next seed, a new data folder, session.json."""
   if not is_participant(pid):
     raise HTTPException(status_code=400, detail="bad participant number")
+  if feed_mode not in FEED_MODES:
+    raise HTTPException(status_code=400, detail="feed_mode must be random or personal")
+  if feed_mode == "personal" and VIDEO_POOL is None:
+    raise HTTPException(status_code=400, detail="personal feed not set up on this server")
   with _lock:
-    seed = next_seed()
-    folder = f"P{pid}_seed{seed}"
+    seed = int(pid) if pid.isdigit() else 0   # the participant number is the seed
+    folder = base = f"P{pid}_seed{seed}"
+    copy = 1
+    while (DATA_DIR / folder).exists():        # same participant again: keep both
+      copy += 1
+      folder = f"{base}_{copy}"
     started_ms = round(datetime.now(timezone.utc).timestamp() * 1000)
     info = {
         "folder": folder,
@@ -242,6 +324,7 @@ def start(pid: str, tz_offset_min: int = 0, tz: str = ""):
         "timezone": tz or None,
         "utc_offset_min": -int(tz_offset_min),   # the browser gives minutes *behind* UTC
         "session_minutes": SESSION_MINUTES,
+        "feed_mode": feed_mode,
         "video_list": {"file": str(POOL_FILE), "videos": len(POOL)},
     }
     info["started_at"] = Clock(info).iso(started_ms)
@@ -249,16 +332,22 @@ def start(pid: str, tz_offset_min: int = 0, tz: str = ""):
     write_json(DATA_DIR / folder / "session.json", info)
   print(f"experiment started: {folder}")
   return {"folder": folder, "seed": seed, "started_ms": started_ms,
-          "session_minutes": SESSION_MINUTES}
+          "session_minutes": SESSION_MINUTES, "feed_mode": feed_mode}
 
 
 @app.get("/recommend")
-def recommend(seed: int, offset: int = 0, count: int = 5):
-  """The next videos of this seed's feed, from place `offset` on."""
+def recommend(seed: int, offset: int = 0, count: int = 5, folder: str = ""):
+  """The next videos for the feed, numbered from place `offset` on.
+  Random mode: the seed's shuffled order. Personal mode: the recommender."""
   count = max(1, min(count, 10))
   offset = max(0, offset)
-  return {"tiktok_id": feed_slice(seed, offset, count),
-          "order": list(range(offset, offset + count))}
+  mode = read_json(session_dir(folder) / "session.json").get("feed_mode") if folder else "random"
+  if mode == "personal":
+    with _lock:
+      ids = personal_batch(folder, seed, offset, count)
+  else:
+    ids = feed_slice(seed, offset, count)
+  return {"tiktok_id": ids, "order": list(range(offset, offset + len(ids)))}
 
 
 @app.post("/mark_dead/{tiktok_id}")
@@ -312,6 +401,10 @@ async def log_batch(request: Request):
     append_rows(d / "views.csv", VIEW_FIELDS, views)
     if views:
       write_videos(d)
+      # The personal feed learns from each view as soon as it arrives.
+      if d.name in recommenders:
+        for v in views:
+          recommenders[d.name].record_watch(v["tiktok_id"], watch_ratio(v))
 
     mouse = [{**stamp(m.get("t")), "page": str(m.get("page", ""))[:20],
               "kind": m.get("kind", ""), "x": m.get("x", ""), "y": m.get("y", ""),

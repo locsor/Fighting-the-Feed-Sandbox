@@ -1,0 +1,33 @@
+{
+  "folder": "P1_seed1",
+  "participant": "1",
+  "seed": 1,
+  "status": "in progress",
+  "started_ms": 1797372538659,
+  "timezone": "Europe/London",
+  "utc_offset_min": 0,
+  "session_minutes": 30.0,
+  "video_list": {
+    "file": "pool/videos.csv",
+    "videos": 5000
+  },
+  "started_at": "2026-12-15T22:08:58+00:00",
+  "landing": {
+    "clicks": 3,
+    "keys": 1,
+    "seconds": 3.2
+  },
+  "first_screen": "inbox",
+  "settings_at_start": {
+    "blockAutoplay": false,
+    "timeout": false,
+    "timeoutAfter": 10,
+    "timeoutSecs": 60,
+    "inboxStart": true
+  },
+  "last_activity_s": 13.6,
+  "browser": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "screen": "1280x800",
+  "window": "1173x656",
+  "cookie_step": "closed without answering"
+}

@@ -12,18 +12,22 @@ const PID = StudySession.pidFromUrl();
 const log = createLog('feed');
 const settings = Wellbeing.load(PID);
 let SEED = null;
+let FOLDER = null;
+let personalFeed = false;   // personal feed: smaller batches, fetched later, so it reacts sooner
 
 const sessionReady = StudySession.ensure(PID).then((s) => {
   log.setFolder(s.id);
   SEED = s.seed;
+  FOLDER = s.id;
+  personalFeed = s.feedMode === 'personal';
   StudySession.watchEnd(PID, onStudyEnd);
 });
 
 const PRELOAD_AHEAD = 3;          // players kept loaded below the active one
 const PRELOAD_BEHIND = 1;         // ...and above it
 const PRELOAD_STAGGER_MS = 500;   // load them one by one, nearest first
-const FEED_BATCH = 10;            // videos per /recommend call
-const LOAD_MORE_WHEN_REMAINING = PRELOAD_AHEAD + 4;
+const feedBatch = () => (personalFeed ? 5 : 10);              // videos per /recommend call
+const loadMoreWhenRemaining = () => PRELOAD_AHEAD + (personalFeed ? 2 : 4);
 const WARMUP_TIMEOUT_MS = 8000;   // a player that never starts by then is broken
 const MAX_CONSECUTIVE_FAILURES = 3;
 
@@ -43,8 +47,8 @@ const logVideo = (event, slot, detail) => log.event(event, detail, idOf(slot));
 
 
 // ---- Loading the feed --------------------------------------------------------
-// The server shuffles a fixed video pool with this experiment's seed; we fetch
-// it in order, `offset` places at a time.
+// The server picks the videos: the pool shuffled with this experiment's seed
+// (random feed) or the recommender (personal feed). `offset` numbers them.
 
 let nextOffset = 0;
 let isLoadingMore = false;
@@ -56,7 +60,7 @@ async function fetchFeed(count) {
   await sessionReady;
   const offset = nextOffset;
   nextOffset += count;
-  const res = await fetch(`/recommend?seed=${SEED}&offset=${offset}&count=${count}`);
+  const res = await fetch(`/recommend?seed=${SEED}&offset=${offset}&count=${count}&folder=${FOLDER}`);
   if (!res.ok) throw new Error('recommend failed: ' + res.status);
   return res.json();
 }
@@ -85,13 +89,13 @@ async function startFeed() {
              window: `${innerWidth}x${innerHeight}` });
   nextOffset = feedResume();      // carry on after the last video seen in this tab
   window.scrollTo({ top: 0, behavior: 'instant' });
-  appendVideos(await fetchFeed(FEED_BATCH));
+  appendVideos(await fetchFeed(feedBatch()));
 }
 
 async function loadMoreVideos() {
   isLoadingMore = true;
   try {
-    appendVideos(await fetchFeed(FEED_BATCH));
+    appendVideos(await fetchFeed(feedBatch()));
   } finally {
     isLoadingMore = false;
   }
@@ -280,7 +284,7 @@ function handleIntersection(entries) {
       playVideo(slot);
       onVideoShown(slot);
       const remaining = container.querySelectorAll('.video-slot').length - 1 - activeIndex;
-      if (remaining < LOAD_MORE_WHEN_REMAINING && !isLoadingMore) loadMoreVideos();
+      if (remaining < loadMoreWhenRemaining() && !isLoadingMore) loadMoreVideos();
     } else if (activeSlot === slot) {
       deactivate(slot);
       activeSlot = null;

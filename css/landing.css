@@ -59,7 +59,7 @@ form {
   gap: 12px;
 }
 label { width: 100%; font-size: 14px; font-weight: 600; }
-input[type="text"] {
+input[type="text"], select {
   width: 100%;
   max-width: 360px;
   padding: 14px 16px;
@@ -69,10 +69,12 @@ input[type="text"] {
   border-radius: 0;
   background: #fff;
 }
-input[type="text"]:focus { outline: 2px solid #111; outline-offset: -1px; border-color: #111; }
+input[type="text"]:focus, select:focus { outline: 2px solid #111; outline-offset: -1px; border-color: #111; }
+select { cursor: pointer; }
+
 .choice {
   padding: 14px 32px;
-  border: 0;
+  border: 2px solid #111;
   border-radius: 0;
   background: #111;
   color: #fff;
@@ -80,5 +82,5 @@ input[type="text"]:focus { outline: 2px solid #111; outline-offset: -1px; border
   font-size: 17px;
   cursor: pointer;
 }
-.choice:hover, .choice:focus-visible { background: #444; }
-.choice:disabled { background: #bbb; cursor: not-allowed; }
+.choice:hover, .choice:focus-visible { background: #333; border-color: #333; }
+.choice:disabled { background: #bbb; border-color: #bbb; color: #fff; cursor: not-allowed; }
